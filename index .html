@@ -1,0 +1,1715 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ऑनलाइन परीक्षा परिणाम पोर्टल | शासकीय संदीपनी उच्चतर माध्यमिक विद्यालय, गुनौर (पन्ना)</title>
+
+  <!-- Google Fonts: Noto Sans Devanagari & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Devanagari"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"Plus Jakarta Sans"', 'monospace'],
+          },
+          keyframes: {
+            fadeSlideUp: {
+              '0%': { opacity: '0', transform: 'translateY(14px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          },
+          animation: {
+            'fade-up': 'fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 10% 8%, rgba(30, 58, 138, 0.13), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(217, 119, 6, 0.12), transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(5, 150, 105, 0.11), transparent 42%),
+        linear-gradient(165deg, #f8fafc 0%, #eff6ff 50%, #fefce8 100%);
+      min-height: 100vh;
+    }
+
+    .tricolor-strip {
+      height: 5px;
+      background: linear-gradient(90deg, #ea580c 0%, #f59e0b 33%, #1e3a8a 66%, #059669 100%);
+    }
+
+    .board-card {
+      background: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      box-shadow:
+        0 20px 45px -15px rgba(15, 23, 42, 0.14),
+        0 4px 12px -2px rgba(30, 58, 138, 0.08);
+    }
+
+    .marksheet-outer-border {
+      border: 3px double #1e3a8a;
+      background-image:
+        radial-gradient(rgba(30, 58, 138, 0.03) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+
+    .watermark-text {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      font-size: 3.1rem;
+      font-weight: 800;
+      color: rgba(30, 58, 138, 0.045);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    /* Clean Single A4 Page Print Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #mainContainer {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #marksheetSection {
+        display: block !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .marksheet-outer-border {
+        border: 3px double #1e3a8a !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-900 selection:text-white">
+
+  <!-- Top Official Accent Strip -->
+  <div class="tricolor-strip w-full no-print"></div>
+
+  <!-- Main Wrapper -->
+  <div id="mainContainer" class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- Official MP Board / Sandipani School Header (Hidden on Print to keep Marksheet standalone) -->
+    <header class="board-card rounded-3xl overflow-hidden mb-6 no-print animate-fade-up">
+      <div class="bg-gradient-to-r from-blue-950 via-indigo-900 to-emerald-900 text-white px-5 py-6 sm:px-8 sm:py-7 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-12 -bottom-14 w-48 h-48 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 text-center sm:text-left">
+          <!-- Official School Emblem SVG -->
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 p-0.5 shadow-lg shrink-0">
+            <div class="w-full h-full rounded-[14px] bg-blue-950 flex items-center justify-center">
+              <svg class="w-10 h-10 sm:w-12 sm:h-12 text-amber-300" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M32 6L10 15V31C10 44.5 19.4 56.9 32 60C44.6 56.9 54 44.5 54 31V15L32 6Z" stroke="currentColor" stroke-width="3" fill="rgba(251, 191, 36, 0.12)"/>
+                <path d="M21 26L32 20L43 26L32 32L21 26Z" fill="currentColor"/>
+                <path d="M24 30V38C24 40.5 27.6 43 32 43C36.4 43 40 40.5 40 38V30" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M43 26V35" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="flex-1 space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 text-xs sm:text-sm font-bold">
+              <span>मध्य प्रदेश शासन • स्कूल शिक्षा विभाग</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-snug">
+              शासकीय संदीपनी उच्चतर माध्यमिक विद्यालय, गुनौर (जिला पन्ना, म.प्र.)
+            </h1>
+            <p class="text-blue-100 text-sm sm:text-base font-semibold">
+              अर्धवार्षिक परीक्षा परिणाम पोर्टल — सत्र 2026-27 | कक्षा 10वीं 'D' (आई.टी.)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Summary Bar -->
+      <div class="bg-gradient-to-r from-amber-50 via-white to-emerald-50 px-5 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2 font-semibold text-slate-700">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span>परीक्षा परिणाम घोषित (सत्र 2026-27)</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 font-bold">
+          <span class="text-blue-900">कुल विद्यार्थी: 46</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-emerald-700">उत्तीर्ण: 38 (82.61%)</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-amber-700">सप्लीमेंट्री: 5</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-rose-700">अनुत्तीर्ण: 3</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search / Login Card -->
+    <section id="searchCardSection" class="board-card rounded-3xl p-6 sm:p-8 mb-6 no-print animate-fade-up" aria-labelledby="portal-login-title">
+      <div class="border-b border-slate-200 pb-4 mb-6">
+        <h2 id="portal-login-title" class="text-lg sm:text-2xl font-extrabold text-blue-950 flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-blue-900 to-indigo-700 text-amber-300 shadow">
+            📋
+          </span>
+          <span>विद्यार्थी परीक्षा परिणाम एवं अंकसूची (Marksheet) प्राप्त करें</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          अपना 14 अंकों का रोल नंबर एवं जन्म तिथि भरकर <strong>"परिणाम देखें (View Result)"</strong> पर क्लिक करें।
+        </p>
+      </div>
+
+      <form id="resultForm" onsubmit="handleResultSearch(event)" novalidate class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+        <!-- 14-digit Roll Number Input -->
+        <div class="md:col-span-5">
+          <label for="rollNoInput" class="block text-sm font-bold text-slate-800 mb-1.5">
+            रोल नंबर (14 अंकों का Roll Number) <span class="text-rose-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="rollNoInput"
+            name="rollNo"
+            maxlength="14"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="उदा. 10272310300401"
+            oninput="formatRollInput(this)"
+            class="w-full rounded-2xl border-2 border-slate-300 bg-slate-50/60 focus:bg-white px-4 py-3 text-base font-mono font-bold tracking-wider text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-blue-800 focus:ring-4 focus:ring-blue-800/15 outline-none transition"
+          />
+          <p class="text-[11px] text-slate-500 mt-1">अर्धवार्षिक परीक्षा प्रवेश पत्र में अंकित पूरा 14-अंकीय रोल नंबर लिखें।</p>
+        </div>
+
+        <!-- Date of Birth Input (Auto-hyphen DD-MM-YYYY + Calendar Picker) -->
+        <div class="md:col-span-4">
+          <label for="dobTextInput" class="block text-sm font-bold text-slate-800 mb-1.5">
+            जन्म तिथि (Date of Birth) <span class="text-rose-600">*</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="dobTextInput"
+              name="dobText"
+              maxlength="10"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="DD-MM-YYYY (जैसे 12-09-2011)"
+              oninput="autoFormatDobInput(this)"
+              class="w-full rounded-2xl border-2 border-slate-300 bg-slate-50/60 focus:bg-white px-4 py-3 text-base font-mono font-bold text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:border-blue-800 focus:ring-4 focus:ring-blue-800/15 outline-none transition"
+            />
+            <div class="relative shrink-0">
+              <input
+                type="date"
+                id="dobCalendarInput"
+                aria-label="कैलेंडर से जन्म तिथि चुनें"
+                onchange="applyCalendarDob(this.value)"
+                title="कैलेंडर से जन्म तिथि चुनें"
+                class="w-12 h-[50px] rounded-2xl border-2 border-slate-300 bg-blue-50 hover:bg-blue-100 text-blue-900 px-2 cursor-pointer outline-none transition"
+              />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">प्रारूप: दिन-माह-वर्ष (DD-MM-YYYY) या कैलेंडर से चुनें।</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="md:col-span-3 flex flex-col sm:flex-row md:flex-col lg:flex-row gap-2.5">
+          <button
+            type="submit"
+            class="flex-1 rounded-2xl bg-gradient-to-r from-blue-900 via-indigo-800 to-emerald-700 hover:from-blue-950 hover:via-indigo-900 hover:to-emerald-800 text-white font-extrabold text-sm sm:text-base py-3.5 px-4 shadow-lg shadow-blue-900/25 hover:shadow-xl active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
+          >
+            परिणाम देखें (View Result)
+          </button>
+          <button
+            type="button"
+            onclick="resetPortalForm()"
+            class="rounded-2xl border-2 border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm py-3 px-4 transition cursor-pointer whitespace-nowrap"
+          >
+            रीसेट (Reset)
+          </button>
+        </div>
+      </form>
+
+      <!-- Hindi Validation Message Box -->
+      <div id="validationBox" role="alert" class="hidden mt-5 rounded-2xl bg-rose-50 border-2 border-rose-300 px-4 py-3.5 text-rose-900 text-sm font-semibold flex items-start gap-3">
+        <span class="text-lg leading-none mt-0.5">⚠️</span>
+        <div id="validationMessage"></div>
+      </div>
+    </section>
+
+    <!-- Board-Exam Style Official Marksheet Display -->
+    <main id="marksheetSection" class="hidden animate-fade-up mb-8"></main>
+
+    <!-- Official Footer -->
+    <footer class="mt-8 pt-5 border-t border-slate-300/80 text-center text-xs sm:text-sm text-slate-600 space-y-1 no-print">
+      <p class="font-bold text-blue-950">
+        कक्षा शिक्षक: इंजीनियर अनिल कुमार पाठक (गवर्नमेंट व्यवसायिक शिक्षक) | शासकीय संदीपनी उच्चतर माध्यमिक विद्यालय, गुनौर
+      </p>
+      <p class="text-xs text-slate-500">
+        अर्धवार्षिक परीक्षा परिणाम पोर्टल • सत्र 2026-27 • कक्षा 10वीं 'D' (आई.टी.)
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Complete Embedded Student Database (All 46 Students of Class 10th Section-D IT, Session 2026-27)
+    const STUDENTS_DB = [
+      {
+        sr: 1,
+        rollNo: "10272310300401",
+        dob: "12-09-2011",
+        sssm: "323080687",
+        name: "AKANKSHA PRAJAPATI (अकांक्षा प्रजापति)",
+        father: "श्री. नंद किशोर",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 12, practical: 17, total: 29, failed: true },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 17, practical: 15, total: 32, failed: true },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 20, practical: 15, total: 35, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 23, total: 48, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 16, practical: 16, total: 32, failed: true },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 28, practical: 23, total: 51, failed: false }
+        ],
+        total: 262,
+        percentage: "43.67%",
+        grade: "D",
+        result: "अनुत्तीर्ण",
+        rank: "46",
+        weakest: "हिन्दी (सै.12/29), अंग्रेजी (सै.17/32), गणित (सै.16/32)"
+      },
+      {
+        sr: 2,
+        rollNo: "10272310300402",
+        dob: "02-05-2010",
+        sssm: "135582913",
+        name: "AMIT KUMAR CHATURVEDI (अमित कु. चतुर्वेदी)",
+        father: "वीरेन्द्र कु. चतुर्वेदी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 41, practical: 18, total: 59, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 35, practical: 23, total: 58, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 25, practical: 57, total: 82, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 42, practical: 24, total: 66, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 18, practical: 18, total: 36, failed: true },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 32, practical: 23, total: 55, failed: false }
+        ],
+        total: 356,
+        percentage: "59.33%",
+        grade: "C",
+        result: "सप्लीमेंट्री",
+        rank: "41",
+        weakest: "गणित (सै.18/36)"
+      },
+      {
+        sr: 3,
+        rollNo: "10272310300403",
+        dob: "01-01-2011",
+        sssm: "148875180",
+        name: "ANUSTA RAJA (अनुस्का राजा)",
+        father: "देवेन्द्र सिंह",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 31, practical: 18, total: 49, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 29, practical: 23, total: 52, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 15, practical: 57, total: 72, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 33, practical: 22, total: 55, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 20, total: 45, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 34, practical: 23, total: 57, failed: false }
+        ],
+        total: 330,
+        percentage: "55.00%",
+        grade: "C",
+        result: "उत्तीर्ण",
+        rank: "43",
+        weakest: "गणित (45)"
+      },
+      {
+        sr: 4,
+        rollNo: "10272310300404",
+        dob: "02-04-2010",
+        sssm: "301081505",
+        name: "ARPITA SEN (अर्पिता सेन)",
+        father: "रामकेश सेन",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 72, practical: 25, total: 97, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 53, practical: 25, total: 78, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 35, practical: 60, total: 95, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 60, practical: 25, total: 85, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 58, practical: 25, total: 83, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 60, practical: 25, total: 85, failed: false }
+        ],
+        total: 523,
+        percentage: "87.17%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "10",
+        weakest: "अंग्रेजी (78)"
+      },
+      {
+        sr: 5,
+        rollNo: "10272310300405",
+        dob: "11-11-2011",
+        sssm: "322365516",
+        name: "ARYANSH KUSHWAHA (आर्यन कुशवाहा)",
+        father: "राहुल कुशवाहा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 53, practical: 22, total: 75, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 33, practical: 23, total: 56, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 25, practical: 59, total: 84, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 52, practical: 25, total: 77, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 40, practical: 24, total: 64, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 55, practical: 24, total: 79, failed: false }
+        ],
+        total: 435,
+        percentage: "72.50%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "19 (संयुक्त)",
+        weakest: "अंग्रेजी (56)"
+      },
+      {
+        sr: 6,
+        rollNo: "10272310300406",
+        dob: "13-09-2011",
+        sssm: "147819651",
+        name: "DEEPALI SINGH PARMAR (दीपाली सिंह परमार)",
+        father: "राकेश सिंह",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 64, practical: 23, total: 87, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 53, practical: 25, total: 78, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 36, practical: 60, total: 96, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 60, practical: 25, total: 85, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 62, practical: 25, total: 87, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 60, practical: 25, total: 85, failed: false }
+        ],
+        total: 518,
+        percentage: "86.33%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "11",
+        weakest: "अंग्रेजी (78)"
+      },
+      {
+        sr: 7,
+        rollNo: "10272310300407",
+        dob: "06-12-2010",
+        sssm: "124933741",
+        name: "DEEPENDRA SINGH VERMA (दीपेन्द्र सिंह वर्मा)",
+        father: "चिरंजू लाल वर्मा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 64, practical: 23, total: 87, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 32, practical: 60, total: 92, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 64, practical: 25, total: 89, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 68, practical: 25, total: 93, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 65, practical: 25, total: 90, failed: false }
+        ],
+        total: 546,
+        percentage: "91.00%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "5",
+        weakest: "हिन्दी (87)"
+      },
+      {
+        sr: 8,
+        rollNo: "10272310300408",
+        dob: "02-04-2012",
+        sssm: "151437303",
+        name: "DIVYANSH KHARE (दिव्यांश खरे)",
+        father: "रविन्द्र खरे",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 33, practical: 18, total: 51, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 49, practical: 23, total: 72, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 18, practical: 57, total: 75, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 46, practical: 25, total: 71, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 20, total: 45, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 32, practical: 23, total: 55, failed: false }
+        ],
+        total: 369,
+        percentage: "61.50%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "40",
+        weakest: "गणित (45)"
+      },
+      {
+        sr: 9,
+        rollNo: "10272310300409",
+        dob: "25-12-2009",
+        sssm: "143883233",
+        name: "DURGESH CHOUDHARI (दुर्गेश चौधरी)",
+        father: "दयाली",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 40, practical: 19, total: 59, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 40, practical: 23, total: 63, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 25, practical: 58, total: 83, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 53, practical: 25, total: 78, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 31, practical: 21, total: 52, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 44, practical: 23, total: 67, failed: false }
+        ],
+        total: 402,
+        percentage: "67.00%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "26",
+        weakest: "गणित (52)"
+      },
+      {
+        sr: 10,
+        rollNo: "10272310300410",
+        dob: "31-05-2012",
+        sssm: "199302261",
+        name: "GANGOTRI SEN (गंगोत्री सेन)",
+        father: "रविकरण सेन",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 67, practical: 24, total: 91, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 60, practical: 25, total: 85, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 35, practical: 60, total: 95, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 69, practical: 25, total: 94, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 50, practical: 25, total: 75, failed: false }
+        ],
+        total: 531,
+        percentage: "88.50%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "8",
+        weakest: "सा.वि. (75)"
+      },
+      {
+        sr: 11,
+        rollNo: "10272310300411",
+        dob: "26-08-2010",
+        sssm: "133813565",
+        name: "KIRAN PRAJAPATI (किरण प्रजापति)",
+        father: "श्रीधर प्रजापति",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 41, practical: 20, total: 61, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 36, practical: 23, total: 59, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 23, practical: 57, total: 80, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 40, practical: 25, total: 65, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 35, practical: 21, total: 56, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 39, practical: 23, total: 62, failed: false }
+        ],
+        total: 383,
+        percentage: "63.83%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "34",
+        weakest: "गणित (56)"
+      },
+      {
+        sr: 12,
+        rollNo: "10272310300412",
+        dob: "26-02-2010",
+        sssm: "123709249",
+        name: "LAVLEE MISHRA (लवली मिश्रा)",
+        father: "रामाधार मिश्रा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 46, practical: 19, total: 65, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 63, practical: 25, total: 88, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 19, practical: 56, total: 75, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 30, practical: 24, total: 54, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 11, practical: 15, total: 26, failed: true },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 42, practical: 23, total: 65, failed: false }
+        ],
+        total: 373,
+        percentage: "62.17%",
+        grade: "B",
+        result: "सप्लीमेंट्री",
+        rank: "38",
+        weakest: "गणित (सै.11/26)"
+      },
+      {
+        sr: 13,
+        rollNo: "10272310300413",
+        dob: "01-07-2010",
+        sssm: "154582246",
+        name: "LAXMI UPADHYAY (लक्ष्मी उपाध्याय)",
+        father: "बृजकिशोर उपाध्याय",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 50, practical: 21, total: 71, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 49, practical: 24, total: 73, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 34, practical: 60, total: 94, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 44, practical: 25, total: 69, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 20, practical: 18, total: 38, failed: true },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 51, practical: 24, total: 75, failed: false }
+        ],
+        total: 420,
+        percentage: "70.00%",
+        grade: "B",
+        result: "सप्लीमेंट्री",
+        rank: "23",
+        weakest: "गणित (सै.20/38)"
+      },
+      {
+        sr: 14,
+        rollNo: "10272310300414",
+        dob: "01-01-2008",
+        sssm: "190482328",
+        name: "LOKENDRA PAL (लोकेन्द्र पाल)",
+        father: "विजय पाल",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 45, practical: 18, total: 63, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 42, practical: 24, total: 66, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 24, practical: 57, total: 81, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 49, practical: 25, total: 74, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 20, total: 45, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 41, practical: 23, total: 64, failed: false }
+        ],
+        total: 393,
+        percentage: "65.50%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "30 (संयुक्त)",
+        weakest: "गणित (45)"
+      },
+      {
+        sr: 15,
+        rollNo: "10272310300415",
+        dob: "08-12-2011",
+        sssm: "135497931",
+        name: "MANSHI SONI (मानसी सोनी)",
+        father: "अरविन्द सोनी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 51, practical: 21, total: 72, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 36, practical: 23, total: 59, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 22, practical: 57, total: 79, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 52, practical: 25, total: 77, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 35, practical: 22, total: 57, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 46, practical: 23, total: 69, failed: false }
+        ],
+        total: 413,
+        percentage: "68.83%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "24",
+        weakest: "गणित (57)"
+      },
+      {
+        sr: 16,
+        rollNo: "10272310300416",
+        dob: "29-01-2011",
+        sssm: "148786762",
+        name: "MANSI DWIVEDI (मानसी द्विवेदी)",
+        father: "रामानुज द्विवेदी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 34, practical: 17, total: 51, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 30, practical: 23, total: 53, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 24, practical: 57, total: 81, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 31, practical: 24, total: 55, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 14, practical: 14, total: 28, failed: true },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 42, practical: 24, total: 66, failed: false }
+        ],
+        total: 334,
+        percentage: "55.67%",
+        grade: "C",
+        result: "सप्लीमेंट्री",
+        rank: "42",
+        weakest: "गणित (सै.14/28)"
+      },
+      {
+        sr: 17,
+        rollNo: "10272310300417",
+        dob: "08-06-2009",
+        sssm: "192342410",
+        name: "MANSI PATEL (मानसी पटेल)",
+        father: "बब्लू पटेल",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 47, practical: 19, total: 66, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 37, practical: 23, total: 60, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 34, practical: 60, total: 94, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 45, practical: 25, total: 70, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 28, practical: 21, total: 49, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 49, practical: 24, total: 73, failed: false }
+        ],
+        total: 412,
+        percentage: "68.67%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "25",
+        weakest: "गणित (49)"
+      },
+      {
+        sr: 18,
+        rollNo: "10272310300418",
+        dob: "20-05-2012",
+        sssm: "143113294",
+        name: "MANYTA MISHRA (मान्यता मिश्रा)",
+        father: "देवीशरण मिश्रा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 62, practical: 24, total: 86, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 52, practical: 24, total: 76, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 37, practical: 60, total: 97, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 55, practical: 25, total: 80, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 56, practical: 25, total: 81, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 57, practical: 24, total: 81, failed: false }
+        ],
+        total: 501,
+        percentage: "83.50%",
+        grade: "A",
+        result: "उत्तीर्ण",
+        rank: "14",
+        weakest: "अंग्रेजी (76)"
+      },
+      {
+        sr: 19,
+        rollNo: "10272310300419",
+        dob: "31-03-2010",
+        sssm: "116572888",
+        name: "MOHNI VERMAN (मोहनी वर्मन)",
+        father: "कालीचरण वर्मन",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 52, practical: 21, total: 73, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 34, practical: 23, total: 57, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 32, practical: 60, total: 92, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 44, practical: 25, total: 69, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 27, practical: 21, total: 48, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 31, practical: 23, total: 54, failed: false }
+        ],
+        total: 393,
+        percentage: "65.50%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "30 (संयुक्त)",
+        weakest: "गणित (48)"
+      },
+      {
+        sr: 20,
+        rollNo: "10272310300420",
+        dob: "01-01-2011",
+        sssm: "186375978",
+        name: "NAGENDRA KHAMBARIYA (नागेन्द्र खमपरिया)",
+        father: "रमेश खमपरिया",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 35, practical: 17, total: 52, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 30, practical: 23, total: 53, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 21, practical: 57, total: 78, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 37, practical: 24, total: 61, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 30, practical: 22, total: 52, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 28, practical: 22, total: 50, failed: false }
+        ],
+        total: 346,
+        percentage: "57.67%",
+        grade: "C",
+        result: "उत्तीर्ण",
+        rank: "42",
+        weakest: "सा.वि (50)"
+      },
+      {
+        sr: 21,
+        rollNo: "10272310300421",
+        dob: "01-01-2010",
+        sssm: "306458950",
+        name: "NIKHIL MISHRA (निखिल मिश्रा)",
+        father: "मुन्नी मिश्रा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 68, practical: 25, total: 93, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 37, practical: 60, total: 97, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 55, practical: 25, total: 80, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false }
+        ],
+        total: 555,
+        percentage: "92.50%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "3",
+        weakest: "विज्ञान (80)"
+      },
+      {
+        sr: 22,
+        rollNo: "10272310300422",
+        dob: "11-06-2011",
+        sssm: "153117541",
+        name: "PARVATI VISHWAKARMA (पार्वती विश्वकर्मा)",
+        father: "राजेन्द्र विश्वकर्मा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 64, practical: 24, total: 88, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 57, practical: 25, total: 82, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 37, practical: 60, total: 97, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 60, practical: 25, total: 85, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 50, practical: 25, total: 75, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 59, practical: 25, total: 84, failed: false }
+        ],
+        total: 511,
+        percentage: "85.17%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "13",
+        weakest: "गणित (75)"
+      },
+      {
+        sr: 23,
+        rollNo: "10272310300423",
+        dob: "07-09-2012",
+        sssm: "145934479",
+        name: "POORNIMA CHOUDHARI (पूर्णिमा चौधरी)",
+        father: "श्रीपत लाल चौधरी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 68, practical: 24, total: 92, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 62, practical: 25, total: 87, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 38, practical: 60, total: 98, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 67, practical: 25, total: 92, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 61, practical: 25, total: 86, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false }
+        ],
+        total: 550,
+        percentage: "91.67%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "4",
+        weakest: "गणित (86)"
+      },
+      {
+        sr: 24,
+        rollNo: "10272310300424",
+        dob: "07-11-2009",
+        sssm: "152689766",
+        name: "PRANSHI PATEL (प्रांशी पटेल)",
+        father: "नंद लाल पटेल",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 57, practical: 21, total: 78, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 45, practical: 24, total: 69, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 33, practical: 60, total: 93, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 45, practical: 25, total: 70, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 33, practical: 22, total: 55, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 47, practical: 23, total: 70, failed: false }
+        ],
+        total: 435,
+        percentage: "72.50%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "19 (संयुक्त)",
+        weakest: "गणित (55)"
+      },
+      {
+        sr: 25,
+        rollNo: "10272310300425",
+        dob: "11-03-2012",
+        sssm: "190020389",
+        name: "PRIYA SONI (प्रिया सोनी)",
+        father: "रामेश्वर प्रसाद सोनी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 68, practical: 24, total: 92, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 37, practical: 60, total: 97, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 64, practical: 25, total: 89, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 46, practical: 24, total: 70, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 66, practical: 25, total: 91, failed: false }
+        ],
+        total: 534,
+        percentage: "89.00%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "7",
+        weakest: "गणित (70)"
+      },
+      {
+        sr: 26,
+        rollNo: "10272310300426",
+        dob: "27-04-2012",
+        sssm: "157006490",
+        name: "PRIYANJALI LODHI (प्रियांजली लोधी)",
+        father: "अरुण कुमार",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 65, practical: 25, total: 90, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 38, practical: 60, total: 98, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 66, practical: 25, total: 91, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 65, practical: 25, total: 90, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 69, practical: 25, total: 94, failed: false }
+        ],
+        total: 558,
+        percentage: "93.00%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "2",
+        weakest: "अंग्रेजी (90), गणित (90)"
+      },
+      {
+        sr: 27,
+        rollNo: "10272310300427",
+        dob: "14-06-2012",
+        sssm: "189816863",
+        name: "RAKSHA SINGH THAKUR (रक्षा सिंह ठाकुर)",
+        father: "वीरेन्द्र सिंह ठाकुर",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 55, practical: 21, total: 76, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 40, practical: 24, total: 64, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 31, practical: 60, total: 91, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 35, practical: 24, total: 59, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 33, practical: 23, total: 56, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 22, total: 47, failed: false }
+        ],
+        total: 393,
+        percentage: "65.50%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "30 (संयुक्त)",
+        weakest: "सा.वि (47)"
+      },
+      {
+        sr: 28,
+        rollNo: "10272310300428",
+        dob: "12-04-2011",
+        sssm: "150872398",
+        name: "RAM SONI (राम सोनी)",
+        father: "मनोज सोनी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 65, practical: 23, total: 88, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 32, practical: 23, total: 55, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 20, practical: 57, total: 77, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 35, practical: 24, total: 59, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 46, practical: 24, total: 70, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 37, practical: 23, total: 60, failed: false }
+        ],
+        total: 409,
+        percentage: "68.17%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "27",
+        weakest: "अंग्रेजी (55)"
+      },
+      {
+        sr: 29,
+        rollNo: "10272310300429",
+        dob: "04-12-2011",
+        sssm: "133994751",
+        name: "RASHI MISHRA (राशी मिश्रा)",
+        father: "पुरुषोत्तम मिश्रा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 58, practical: 21, total: 79, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 27, practical: 23, total: 50, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 27, practical: 58, total: 85, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 42, practical: 25, total: 67, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 17, practical: 17, total: 34, failed: true },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 34, practical: 23, total: 57, failed: false }
+        ],
+        total: 372,
+        percentage: "62.00%",
+        grade: "B",
+        result: "सप्लीमेंट्री",
+        rank: "39",
+        weakest: "गणित (सै.17/34)"
+      },
+      {
+        sr: 30,
+        rollNo: "10272310300430",
+        dob: "20-04-2011",
+        sssm: "138430176",
+        name: "RASHI RAJA BUNDELA (राशी राजा बुंदेला)",
+        father: "बृजेन्द्र सिंह बुंदेला",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 38, practical: 17, total: 55, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 28, practical: 23, total: 51, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 20, practical: 57, total: 77, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 19, practical: 18, total: 37, failed: true },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 19, practical: 18, total: 37, failed: true },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 22, total: 47, failed: false }
+        ],
+        total: 304,
+        percentage: "50.67%",
+        grade: "C",
+        result: "अनुत्तीर्ण",
+        rank: "44",
+        weakest: "विज्ञान (सै.19/37), गणित (सै.19/37)"
+      },
+      {
+        sr: 31,
+        rollNo: "10272310300431",
+        dob: "09-12-2010",
+        sssm: "148382852",
+        name: "RAVI SINGH (रवि सिंह)",
+        father: "बृजेन्द्र सिंह",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 60, practical: 25, total: 85, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 38, practical: 60, total: 98, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 68, practical: 25, total: 93, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 73, practical: 25, total: 98, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 66, practical: 25, total: 91, failed: false }
+        ],
+        total: 560,
+        percentage: "93.33%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "1",
+        weakest: "अंग्रेजी (85)"
+      },
+      {
+        sr: 32,
+        rollNo: "10272310300432",
+        dob: "27-10-2010",
+        sssm: "307723929",
+        name: "RESHU VISHWAKARMA (रेशू विश्वकर्मा)",
+        father: "तुलसीदास विश्वकर्मा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 57, practical: 21, total: 78, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 41, practical: 24, total: 65, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 25, practical: 58, total: 83, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 40, practical: 25, total: 65, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 20, total: 45, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 36, practical: 23, total: 59, failed: false }
+        ],
+        total: 395,
+        percentage: "65.83%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "29",
+        weakest: "गणित (45)"
+      },
+      {
+        sr: 33,
+        rollNo: "10272310300433",
+        dob: "31-01-2011",
+        sssm: "144001243",
+        name: "ROSHNI KUSHWAHA (रोशनी कुशवाहा)",
+        father: "संतोष कुशवाहा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 52, practical: 21, total: 73, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 37, practical: 23, total: 60, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 31, practical: 60, total: 91, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 44, practical: 25, total: 69, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 20, total: 45, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 32, practical: 23, total: 55, failed: false }
+        ],
+        total: 393,
+        percentage: "65.50%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "30 (संयुक्त)",
+        weakest: "गणित (45)"
+      },
+      {
+        sr: 34,
+        rollNo: "10272310300434",
+        dob: "18-09-2010",
+        sssm: "121093735",
+        name: "SADHANA SINGROUL (साधना सिंगरोल)",
+        father: "रामबहोरी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 52, practical: 21, total: 73, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 26, practical: 23, total: 49, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 37, practical: 60, total: 97, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 32, practical: 24, total: 56, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 20, total: 45, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 38, practical: 23, total: 61, failed: false }
+        ],
+        total: 381,
+        percentage: "63.50%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "35",
+        weakest: "गणित (45)"
+      },
+      {
+        sr: 35,
+        rollNo: "10272310300435",
+        dob: "29-11-2010",
+        sssm: "111633632",
+        name: "SATYAM PATEL (सत्यम पटेल)",
+        father: "बृजेश पटेल",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 69, practical: 25, total: 94, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 46, practical: 24, total: 70, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 30, practical: 60, total: 90, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 54, practical: 25, total: 79, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 42, practical: 24, total: 66, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 61, practical: 25, total: 86, failed: false }
+        ],
+        total: 485,
+        percentage: "80.83%",
+        grade: "A",
+        result: "उत्तीर्ण",
+        rank: "17",
+        weakest: "गणित (66)"
+      },
+      {
+        sr: 36,
+        rollNo: "10272310300436",
+        dob: "29-10-2011",
+        sssm: "150742098",
+        name: "SHIKHA SINGH RAJPOOT (शिखा सिंह राजपूत)",
+        father: "अर्जुन सिंह",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 42, practical: 20, total: 62, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 32, practical: 23, total: 55, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 30, practical: 60, total: 90, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 36, practical: 24, total: 60, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 28, practical: 22, total: 50, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 36, practical: 23, total: 59, failed: false }
+        ],
+        total: 376,
+        percentage: "62.67%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "37",
+        weakest: "गणित (50)"
+      },
+      {
+        sr: 37,
+        rollNo: "10272310300437",
+        dob: "29-04-2011",
+        sssm: "154915149",
+        name: "SHIVAM PATEL (शिवम पटेल)",
+        father: "बद्री प्रसाद पटेल",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 54, practical: 21, total: 75, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 32, practical: 24, total: 56, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 29, practical: 59, total: 88, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 42, practical: 25, total: 67, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 20, total: 45, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 47, practical: 23, total: 70, failed: false }
+        ],
+        total: 401,
+        percentage: "66.83%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "28",
+        weakest: "गणित (45)"
+      },
+      {
+        sr: 38,
+        rollNo: "10272310300438",
+        dob: "01-01-2012",
+        sssm: "189507008",
+        name: "SHRASHTI VISHWAKARMA (सृष्टि विश्वकर्मा)",
+        father: "राम नारायण",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 55, practical: 21, total: 76, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 52, practical: 24, total: 76, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 27, practical: 58, total: 85, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 44, practical: 25, total: 69, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 28, practical: 22, total: 50, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 43, practical: 23, total: 66, failed: false }
+        ],
+        total: 422,
+        percentage: "70.33%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "22",
+        weakest: "गणित (50)"
+      },
+      {
+        sr: 39,
+        rollNo: "10272310300439",
+        dob: "06-08-2011",
+        sssm: "307860586",
+        name: "SHREEYANSHE DWIVEDI (श्रीयांशी द्विवेदी)",
+        father: "बिनोद द्विवेदी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 67, practical: 24, total: 91, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 66, practical: 25, total: 91, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 30, practical: 60, total: 90, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 57, practical: 25, total: 82, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 47, practical: 24, total: 71, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 63, practical: 25, total: 88, failed: false }
+        ],
+        total: 513,
+        percentage: "85.50%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "12",
+        weakest: "गणित (71)"
+      },
+      {
+        sr: 40,
+        rollNo: "10272310300440",
+        dob: "14-07-2012",
+        sssm: "197119023",
+        name: "SIDDHANT PANDEY (सिद्धांत पांडेय)",
+        father: "कुन्ज मुरारी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 62, practical: 22, total: 84, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 63, practical: 25, total: 88, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 32, practical: 60, total: 92, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 59, practical: 25, total: 84, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 64, practical: 25, total: 89, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 62, practical: 25, total: 87, failed: false }
+        ],
+        total: 524,
+        percentage: "87.33%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "9",
+        weakest: "हिन्दी (84), विज्ञान (84)"
+      },
+      {
+        sr: 41,
+        rollNo: "10272310300441",
+        dob: "18-06-2010",
+        sssm: "300943591",
+        name: "SUSHIL SONI (सुशील सोनी)",
+        father: "श्याम सुंदर सोनी",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 69, practical: 25, total: 94, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 51, practical: 24, total: 75, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 33, practical: 60, total: 93, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 60, practical: 25, total: 85, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 50, practical: 25, total: 75, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 49, practical: 24, total: 73, failed: false }
+        ],
+        total: 495,
+        percentage: "82.50%",
+        grade: "A",
+        result: "उत्तीर्ण",
+        rank: "15",
+        weakest: "सा.वि (73)"
+      },
+      {
+        sr: 42,
+        rollNo: "10272310300442",
+        dob: "10-12-2011",
+        sssm: "304783918",
+        name: "VAISHNAVI GAUTAM (वैष्णवी गौतम)",
+        father: "श्रीनिवास गौतम",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 63, practical: 23, total: 86, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 53, practical: 25, total: 78, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 30, practical: 60, total: 90, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 63, practical: 25, total: 88, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 43, practical: 24, total: 67, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 54, practical: 24, total: 78, failed: false }
+        ],
+        total: 487,
+        percentage: "81.17%",
+        grade: "A",
+        result: "उत्तीर्ण",
+        rank: "16",
+        weakest: "गणित (67)"
+      },
+      {
+        sr: 43,
+        rollNo: "10272310300443",
+        dob: "12-03-2010",
+        sssm: "186608181",
+        name: "VAISHNAVI RAIKWAR (वैष्णवी रैकवार)",
+        father: "परम लाल रैकवार",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 25, practical: 18, total: 43, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 19, practical: 22, total: 41, failed: true },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 20, practical: 57, total: 77, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 19, practical: 18, total: 37, failed: true },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 14, practical: 14, total: 28, failed: true },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 18, practical: 22, total: 40, failed: true }
+        ],
+        total: 266,
+        percentage: "44.33%",
+        grade: "D",
+        result: "अनुत्तीर्ण",
+        rank: "45",
+        weakest: "अंग्रे. (सै.19), विज्ञ. (सै.19), गणित (सै.14), सा.वि (सै.18)"
+      },
+      {
+        sr: 44,
+        rollNo: "10272310300444",
+        dob: "31-03-2012",
+        sssm: "174989830",
+        name: "YASH MESHRAM (यश मेश्राम)",
+        father: "गौतम मेश्राम",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 70, practical: 25, total: 95, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 68, practical: 25, total: 93, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 30, practical: 60, total: 90, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 65, practical: 25, total: 90, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 62, practical: 25, total: 87, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 65, practical: 25, total: 90, failed: false }
+        ],
+        total: 545,
+        percentage: "90.83%",
+        grade: "A+",
+        result: "उत्तीर्ण",
+        rank: "6",
+        weakest: "गणित (87)"
+      },
+      {
+        sr: 45,
+        rollNo: "10272310300445",
+        dob: "14-04-2011",
+        sssm: "116184408",
+        name: "BHAYA RAJA VISHWAKARMA (भईया राजा विश्वकर्मा)",
+        father: "पप्पू विश्वकर्मा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 57, practical: 22, total: 79, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 40, practical: 23, total: 63, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 26, practical: 58, total: 84, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 63, practical: 25, total: 88, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 47, practical: 24, total: 71, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 61, practical: 25, total: 86, failed: false }
+        ],
+        total: 471,
+        percentage: "78.50%",
+        grade: "A",
+        result: "उत्तीर्ण",
+        rank: "18",
+        weakest: "अंग्रेजी (63)"
+      },
+      {
+        sr: 46,
+        rollNo: "10272310300446",
+        dob: "07-10-2011",
+        sssm: "143509800",
+        name: "SANTOSHI LAKHERA (संतोषी लखेरा)",
+        father: "पुरुषोत्तम लखेरा",
+        subjects: [
+          { code: "401", name: "हिन्दी (Hindi)", max: 100, theoryMax: 75, pracMax: 25, theory: 51, practical: 21, total: 72, failed: false },
+          { code: "411", name: "अंग्रेजी (English)", max: 100, theoryMax: 75, pracMax: 25, theory: 46, practical: 23, total: 69, failed: false },
+          { code: "931", name: "आई.टी. (Information Technology)", max: 100, theoryMax: 40, pracMax: 60, theory: 30, practical: 60, total: 90, failed: false },
+          { code: "200", name: "विज्ञान (Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 41, practical: 25, total: 66, failed: false },
+          { code: "100", name: "गणित (Mathematics)", max: 100, theoryMax: 75, pracMax: 25, theory: 32, practical: 23, total: 55, failed: false },
+          { code: "300", name: "सामाजिक विज्ञान (Social Science)", max: 100, theoryMax: 75, pracMax: 25, theory: 56, practical: 24, total: 80, failed: false }
+        ],
+        total: 432,
+        percentage: "72.00%",
+        grade: "B",
+        result: "उत्तीर्ण",
+        rank: "21",
+        weakest: "गणित (55)"
+      }
+    ];
+
+    // Keep Roll Number strictly digits up to 14 characters
+    function formatRollInput(el) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 14);
+    }
+
+    // Auto-insert hyphens as DD-MM-YYYY while user types digits
+    function autoFormatDobInput(el) {
+      const digits = el.value.replace(/\D/g, '').slice(0, 8);
+      let formatted = digits;
+      if (digits.length > 4) {
+        formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+      } else if (digits.length > 2) {
+        formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
+      }
+      el.value = formatted;
+
+      // Sync to date picker if complete valid DD-MM-YYYY
+      if (digits.length === 8) {
+        const dd = digits.slice(0, 2);
+        const mm = digits.slice(2, 4);
+        const yyyy = digits.slice(4, 8);
+        const iso = `${yyyy}-${mm}-${dd}`;
+        const cal = document.getElementById('dobCalendarInput');
+        if (cal) cal.value = iso;
+      }
+    }
+
+    // Sync HTML5 date picker (YYYY-MM-DD) to DD-MM-YYYY text field
+    function applyCalendarDob(isoValue) {
+      if (!isoValue) return;
+      const parts = isoValue.split('-');
+      if (parts.length === 3) {
+        document.getElementById('dobTextInput').value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+    }
+
+    function normalizeDob(rawDob) {
+      const val = String(rawDob || '').trim();
+      const dmy = val.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+      if (dmy) {
+        return `${dmy[1].padStart(2, '0')}-${dmy[2].padStart(2, '0')}-${dmy[3]}`;
+      }
+      const ymd = val.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (ymd) {
+        return `${ymd[3].padStart(2, '0')}-${ymd[2].padStart(2, '0')}-${ymd[1]}`;
+      }
+      return val;
+    }
+
+    function showValidation(message) {
+      const box = document.getElementById('validationBox');
+      const msgEl = document.getElementById('validationMessage');
+      msgEl.textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    function hideValidation() {
+      document.getElementById('validationBox').classList.add('hidden');
+    }
+
+    function resetPortalForm() {
+      document.getElementById('resultForm').reset();
+      document.getElementById('dobCalendarInput').value = '';
+      hideValidation();
+      const marksheet = document.getElementById('marksheetSection');
+      marksheet.classList.add('hidden');
+      marksheet.innerHTML = '';
+      document.getElementById('rollNoInput').focus();
+    }
+
+    function backToSearch() {
+      const searchSection = document.getElementById('searchCardSection');
+      searchSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        document.getElementById('rollNoInput').focus();
+      }, 300);
+    }
+
+    function handleResultSearch(event) {
+      event.preventDefault();
+      hideValidation();
+
+      const rollNo = document.getElementById('rollNoInput').value.trim();
+      const rawDob = document.getElementById('dobTextInput').value.trim();
+
+      if (!rollNo) {
+        showValidation('कृपया अपना 14 अंकों का रोल नंबर दर्ज करें।');
+        document.getElementById('rollNoInput').focus();
+        return;
+      }
+
+      if (!/^\d{14}$/.test(rollNo)) {
+        showValidation('अमान्य रोल नंबर! कृपया पूरा 14 अंकों का रोल नंबर (जैसे: 10272310300401) सही-सही दर्ज करें।');
+        document.getElementById('rollNoInput').focus();
+        return;
+      }
+
+      if (!rawDob) {
+        showValidation('कृपया अपनी जन्म तिथि (DD-MM-YYYY) दर्ज करें या कैलेंडर से चुनें।');
+        document.getElementById('dobTextInput').focus();
+        return;
+      }
+
+      const dob = normalizeDob(rawDob);
+      if (!/^\d{2}-\d{2}-\d{4}$/.test(dob)) {
+        showValidation('जन्म तिथि का प्रारूप सही नहीं है। कृपया DD-MM-YYYY (जैसे: 12-09-2011) में दर्ज करें।');
+        document.getElementById('dobTextInput').focus();
+        return;
+      }
+
+      const studentByRoll = STUDENTS_DB.find((s) => s.rollNo === rollNo);
+      if (!studentByRoll) {
+        showValidation('दर्ज किया गया रोल नंबर कक्षा 10वीं सेक्शन-D (आई.टी.) की सूची में नहीं मिला। कृपया रोल नंबर पुनः जांचें।');
+        return;
+      }
+
+      if (studentByRoll.dob !== dob) {
+        showValidation('दर्ज की गई जन्म तिथि इस रोल नंबर के रिकॉर्ड से मेल नहीं खा रही है। कृपया अपनी सही जन्म तिथि दर्ज करें।');
+        return;
+      }
+
+      renderBoardMarksheet(studentByRoll);
+    }
+
+    function getRankBadgeHtml(rankText) {
+      const clean = String(rankText).trim();
+      const num = parseInt(clean, 10);
+
+      if (clean === '1') {
+        return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 text-amber-950 border border-amber-500 shadow-sm">🥇 कक्षा रैंक: 1 / 46 (प्रथम स्थान)</span>`;
+      }
+      if (clean === '2') {
+        return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-gradient-to-r from-slate-200 via-gray-100 to-slate-300 text-slate-900 border border-slate-400 shadow-sm">🥈 कक्षा रैंक: 2 / 46 (द्वितीय स्थान)</span>`;
+      }
+      if (clean === '3') {
+        return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-gradient-to-r from-orange-200 via-amber-200 to-orange-300 text-orange-950 border border-orange-400 shadow-sm">🥉 कक्षा रैंक: 3 / 46 (तृतीय स्थान)</span>`;
+      }
+      if (!isNaN(num) && num <= 20) {
+        return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-indigo-100 text-indigo-950 border border-indigo-300">🌟 कक्षा रैंक: ${clean} / 46 (शीर्ष-20 मेरिट सूची)</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-900 border border-slate-300">🏅 कक्षा रैंक: ${clean} / 46</span>`;
+    }
+
+    function renderBoardMarksheet(student) {
+      const container = document.getElementById('marksheetSection');
+
+      // Status styling
+      let statusBadgeClass = 'bg-emerald-600 text-white border-emerald-700';
+      let statusCardClass = 'bg-emerald-50 border-emerald-300 text-emerald-950';
+      let statusIcon = '✅';
+
+      if (student.result === 'सप्लीमेंट्री') {
+        statusBadgeClass = 'bg-amber-600 text-white border-amber-700';
+        statusCardClass = 'bg-amber-50 border-amber-300 text-amber-950';
+        statusIcon = '⚠️';
+      } else if (student.result === 'अनुत्तीर्ण') {
+        statusBadgeClass = 'bg-rose-600 text-white border-rose-700';
+        statusCardClass = 'bg-rose-50 border-rose-300 text-rose-950';
+        statusIcon = '❌';
+      }
+
+      // Subject rows
+      const subjectRows = student.subjects
+        .map((sub, index) => {
+          const isFailed = Boolean(sub.failed);
+          const rowClass = isFailed
+            ? 'bg-rose-50/90 text-rose-950'
+            : index % 2 === 0
+            ? 'bg-white'
+            : 'bg-slate-50/70';
+
+          let subjectStatusPill = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">उत्तीर्ण (Pass)</span>`;
+          if (isFailed) {
+            subjectStatusPill =
+              student.result === 'सप्लीमेंट्री'
+                ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">पूरक / Supp *</span>`
+                : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-900 border border-rose-300">अनुत्तीर्ण / Fail *</span>`;
+          }
+
+          return `
+            <tr class="${rowClass} border-b border-slate-300 text-xs sm:text-sm">
+              <td class="py-2.5 px-3 font-mono font-bold text-slate-700 text-center border-r border-slate-200">${sub.code}</td>
+              <td class="py-2.5 px-3 font-extrabold text-slate-900 border-r border-slate-200">
+                ${sub.name} ${isFailed ? '<span class="text-rose-600 font-extrabold">*</span>' : ''}
+              </td>
+              <td class="py-2.5 px-2.5 text-center font-mono font-semibold text-slate-700 border-r border-slate-200">${sub.max}</td>
+              <td class="py-2.5 px-2.5 text-center font-mono font-bold ${isFailed ? 'text-rose-700' : 'text-slate-800'} border-r border-slate-200">
+                ${sub.theory} <span class="text-[11px] font-normal text-slate-500">/${sub.theoryMax}</span>
+              </td>
+              <td class="py-2.5 px-2.5 text-center font-mono font-bold text-slate-800 border-r border-slate-200">
+                ${sub.practical} <span class="text-[11px] font-normal text-slate-500">/${sub.pracMax}</span>
+              </td>
+              <td class="py-2.5 px-2.5 text-center font-mono font-extrabold text-base ${isFailed ? 'text-rose-700 bg-rose-100/70' : 'text-blue-950 bg-blue-50/60'} border-r border-slate-200">
+                ${sub.total}${isFailed ? '*' : ''}
+              </td>
+              <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+                ${subjectStatusPill}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      container.innerHTML = `
+        <!-- Top Action Controls (Hidden on Print) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
+          <button
+            type="button"
+            onclick="backToSearch()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            <span>⬅️</span>
+            <span>अन्य विद्यार्थी का परिणाम देखें</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs sm:text-sm font-extrabold shadow-md hover:shadow-lg transition cursor-pointer"
+          >
+            <span>🖨️</span>
+            <span>मार्कशीट प्रिंट / PDF डाउनलोड करें</span>
+          </button>
+        </div>
+
+        <!-- Authentic MP Board Style Marksheet Frame -->
+        <div class="bg-white rounded-2xl shadow-xl marksheet-outer-border p-4 sm:p-7 relative overflow-hidden">
+          <div class="watermark-text">SANDIPANI SCHOOL GUNOUR</div>
+
+          <div class="relative z-10 space-y-5">
+            <!-- Marksheet Official Masthead -->
+            <div class="rounded-xl bg-gradient-to-r from-blue-950 via-indigo-900 to-blue-900 text-white p-4 sm:p-5 border-b-4 border-amber-400">
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                <div class="flex flex-col sm:flex-row items-center gap-3.5">
+                  <div class="w-14 h-14 rounded-xl bg-amber-400 text-blue-950 flex items-center justify-center font-extrabold text-xl shadow shrink-0">
+                    <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M32 6L10 15V31C10 44.5 19.4 56.9 32 60C44.6 56.9 54 44.5 54 31V15L32 6Z" stroke="currentColor" stroke-width="3.5" fill="rgba(30,58,138,0.1)"/>
+                      <path d="M21 26L32 20L43 26L32 32L21 26Z" fill="currentColor"/>
+                      <path d="M24 30V38C24 40.5 27.6 43 32 43C36.4 43 40 40.5 40 38V30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
+                      मध्य प्रदेश शासन • स्कूल शिक्षा विभाग
+                    </div>
+                    <h2 class="text-lg sm:text-2xl font-extrabold leading-tight">
+                      शासकीय संदीपनी उच्चतर माध्यमिक विद्यालय, गुनौर (जिला पन्ना, म.प्र.)
+                    </h2>
+                    <div class="text-xs sm:text-sm font-semibold text-blue-100 mt-0.5">
+                      अंकसूची / अर्धवार्षिक परीक्षा परिणाम — सत्र 2026-27
+                    </div>
+                  </div>
+                </div>
+
+                <div class="shrink-0">
+                  <span class="inline-block px-3.5 py-1.5 rounded-xl bg-white/15 border border-white/30 text-xs sm:text-sm font-extrabold text-amber-200">
+                    कक्षा 10वीं 'D' (आई.टी.)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rank & Overall Status Banner Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+              <div>${getRankBadgeHtml(student.rank)}</div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-600">परीक्षा परिणाम:</span>
+                <span class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold border ${statusBadgeClass}">
+                  ${statusIcon} ${student.result}
+                </span>
+              </div>
+            </div>
+
+            <!-- Student Profile Grid -->
+            <div class="rounded-xl border border-slate-300 overflow-hidden">
+              <div class="bg-blue-900 text-white px-4 py-2 text-xs sm:text-sm font-extrabold tracking-wide">
+                विद्यार्थी का व्यक्तिगत विवरण (Student Profile)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 border-t border-slate-200 text-xs sm:text-sm">
+                <div class="p-3 sm:border-r sm:border-b border-slate-200 bg-white">
+                  <span class="block text-[11px] font-bold text-slate-500">विद्यार्थी का नाम (Student Name)</span>
+                  <span class="font-extrabold text-blue-950 text-sm sm:text-base mt-0.5 block">${student.name}</span>
+                </div>
+                <div class="p-3 lg:border-r sm:border-b border-slate-200 bg-white">
+                  <span class="block text-[11px] font-bold text-slate-500">पिता का नाम (Father's Name)</span>
+                  <span class="font-bold text-slate-900 text-sm sm:text-base mt-0.5 block">${student.father}</span>
+                </div>
+                <div class="p-3 sm:border-r lg:border-r-0 sm:border-b border-slate-200 bg-indigo-50/50">
+                  <span class="block text-[11px] font-bold text-indigo-700">रोल नंबर (14-Digit Roll No.)</span>
+                  <span class="font-mono font-extrabold text-indigo-950 text-sm sm:text-base tracking-wider mt-0.5 block">${student.rollNo}</span>
+                </div>
+                <div class="p-3 lg:border-r border-slate-200 bg-white">
+                  <span class="block text-[11px] font-bold text-slate-500">जन्म तिथि (Date of Birth)</span>
+                  <span class="font-mono font-extrabold text-slate-900 text-sm sm:text-base mt-0.5 block">${student.dob}</span>
+                </div>
+                <div class="p-3 sm:border-r border-slate-200 bg-white">
+                  <span class="block text-[11px] font-bold text-slate-500">समग्र आईडी (SSSM ID)</span>
+                  <span class="font-mono font-extrabold text-teal-900 text-sm sm:text-base mt-0.5 block">${student.sssm}</span>
+                </div>
+                <div class="p-3 bg-white">
+                  <span class="block text-[11px] font-bold text-slate-500">कक्षा, संकाय एवं क्रमांक</span>
+                  <span class="font-extrabold text-slate-900 text-sm sm:text-base mt-0.5 block">कक्षा 10वीं 'D' (आई.टी.) • क्र. #${student.sr}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subject-wise Marks Table -->
+            <div class="rounded-xl border border-slate-300 overflow-hidden">
+              <div class="bg-blue-900 text-white px-4 py-2 text-xs sm:text-sm font-extrabold tracking-wide flex items-center justify-between">
+                <span>विषयवार प्राप्तांक विवरण (Statement of Marks)</span>
+                <span class="text-[11px] font-normal text-amber-200">अर्धवार्षिक परीक्षा 2026-27</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-800 border-b-2 border-slate-300 text-xs">
+                      <th class="py-2.5 px-3 font-extrabold text-center border-r border-slate-200">विषय कोड</th>
+                      <th class="py-2.5 px-3 font-extrabold text-left border-r border-slate-200">विषय का नाम (Subject Name)</th>
+                      <th class="py-2.5 px-2.5 font-extrabold text-center border-r border-slate-200">पूर्णांक</th>
+                      <th class="py-2.5 px-2.5 font-extrabold text-center border-r border-slate-200">सैद्धांतिक<br>(Theory)</th>
+                      <th class="py-2.5 px-2.5 font-extrabold text-center border-r border-slate-200">प्रायोगिक / प्रोजेक्ट<br>(Practical)</th>
+                      <th class="py-2.5 px-2.5 font-extrabold text-center bg-blue-50 text-blue-950 border-r border-slate-200">कुल प्राप्तांक<br>(Total)</th>
+                      <th class="py-2.5 px-2.5 font-extrabold text-center">विषय स्थिति</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${subjectRows}
+                  </tbody>
+                  <tfoot>
+                    <tr class="bg-blue-950 text-white font-extrabold text-xs sm:text-sm">
+                      <td colspan="2" class="py-2.5 px-3 text-right border-r border-blue-800">महायोग (GRAND TOTAL)</td>
+                      <td class="py-2.5 px-2.5 text-center font-mono border-r border-blue-800">600</td>
+                      <td colspan="2" class="py-2.5 px-2.5 text-center text-amber-200 font-semibold border-r border-blue-800">
+                        प्रतिशत: ${student.percentage} | ग्रेड: ${student.grade}
+                      </td>
+                      <td class="py-2.5 px-2.5 text-center font-mono text-base sm:text-lg text-amber-300 border-r border-blue-800">
+                        ${student.total}
+                      </td>
+                      <td class="py-2.5 px-2.5 text-center">
+                        ${student.result}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Summary Footer Cards inside Marksheet -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="rounded-xl border-2 border-blue-200 bg-blue-50/80 p-3 text-center">
+                <div class="text-[11px] font-bold text-blue-800">महायोग (Grand Total)</div>
+                <div class="text-lg sm:text-xl font-mono font-extrabold text-blue-950 mt-0.5">${student.total} / 600</div>
+              </div>
+              <div class="rounded-xl border-2 border-indigo-200 bg-indigo-50/80 p-3 text-center">
+                <div class="text-[11px] font-bold text-indigo-800">प्रतिशत (Percentage)</div>
+                <div class="text-lg sm:text-xl font-mono font-extrabold text-indigo-950 mt-0.5">${student.percentage}</div>
+              </div>
+              <div class="rounded-xl border-2 border-amber-200 bg-amber-50/80 p-3 text-center">
+                <div class="text-[11px] font-bold text-amber-800">ग्रेड (Grade)</div>
+                <div class="text-lg sm:text-xl font-mono font-extrabold text-amber-950 mt-0.5">${student.grade}</div>
+              </div>
+              <div class="rounded-xl border-2 p-3 text-center ${statusCardClass}">
+                <div class="text-[11px] font-bold opacity-85">परीक्षा परिणाम (Status)</div>
+                <div class="text-lg sm:text-xl font-extrabold mt-0.5">${student.result}</div>
+              </div>
+            </div>
+
+            <!-- Weakest Subject / Improvement Note -->
+            <div class="rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+              <div>
+                <span class="font-extrabold text-amber-950">📌 कमजोर विषय / सुधार हेतु सुझाव: </span>
+                <span class="font-bold text-slate-800">${student.weakest}</span>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-600 shrink-0">* तारांकित विषय में विशेष अभ्यास आवश्यक है।</span>
+            </div>
+
+            <!-- Official Rules & Signatures Block -->
+            <div class="pt-4 mt-2 border-t border-slate-300 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 text-xs">
+              <div class="text-slate-600 space-y-1 max-w-md">
+                <p class="font-bold text-slate-800">परीक्षा परिणाम नियम:</p>
+                <p>1. एक विषय में अनुत्तीर्ण होने पर परिणाम <strong>सप्लीमेंट्री (पूरक)</strong> निर्धारित किया गया है।</p>
+                <p>2. दो या अधिक विषयों में अनुत्तीर्ण होने पर परिणाम <strong>अनुत्तीर्ण</strong> निर्धारित किया गया है।</p>
+              </div>
+
+              <div class="w-full sm:w-auto flex items-end justify-between sm:justify-end gap-10 pt-4 sm:pt-0">
+                <div class="text-center">
+                  <div class="h-8"></div>
+                  <div class="border-t border-slate-700 pt-1 font-extrabold text-slate-900">
+                    इंजीनियर अनिल कुमार पाठक
+                  </div>
+                  <div class="text-[11px] font-semibold text-slate-600">
+                    कक्षा शिक्षक (Class Teacher) • 10वीं 'D'
+                  </div>
+                </div>
+
+                <div class="text-center">
+                  <div class="h-8"></div>
+                  <div class="border-t border-slate-700 pt-1 font-extrabold text-slate-900">
+                    प्राचार्य (Principal)
+                  </div>
+                  <div class="text-[11px] font-semibold text-slate-600">
+                    शास. संदीपनी उ.मा.वि., गुनौर
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.classList.remove('hidden');
+      container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>
+```
